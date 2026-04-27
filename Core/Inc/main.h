@@ -57,6 +57,12 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define BOARD_UART1 huart1
+#define BOARD_I2C1 hi2c1
+#define BOARD_KEY_K1_Pin GPIO_PIN_0
+#define BOARD_KEY_K1_GPIO_Port GPIOA
+#define BOARD_LED0_Pin GPIO_PIN_1
+#define BOARD_LED0_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 

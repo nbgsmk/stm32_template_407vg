@@ -42,76 +42,82 @@
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
+I2C_HandleTypeDef hi2c1;
+
+RTC_HandleTypeDef hrtc;
+
+UART_HandleTypeDef huart1;
+
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
 const osThreadAttr_t defaultTask_attributes = {
   .name = "defaultTask",
-  .stack_size = 200 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for taskHeartbeat */
 osThreadId_t taskHeartbeatHandle;
 const osThreadAttr_t taskHeartbeat_attributes = {
   .name = "taskHeartbeat",
-  .stack_size = 200 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for myTask03 */
 osThreadId_t myTask03Handle;
 const osThreadAttr_t myTask03_attributes = {
   .name = "myTask03",
-  .stack_size = 200 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
-/* Definitions for myQueue01 */
-osMessageQueueId_t myQueue01Handle;
-const osMessageQueueAttr_t myQueue01_attributes = {
-  .name = "myQueue01"
+/* Definitions for queue01 */
+osMessageQueueId_t queue01Handle;
+const osMessageQueueAttr_t queue01_attributes = {
+  .name = "queue01"
 };
-/* Definitions for myQueue02 */
-osMessageQueueId_t myQueue02Handle;
-const osMessageQueueAttr_t myQueue02_attributes = {
-  .name = "myQueue02"
+/* Definitions for queue02 */
+osMessageQueueId_t queue02Handle;
+const osMessageQueueAttr_t queue02_attributes = {
+  .name = "queue02"
 };
-/* Definitions for myTimer01 */
-osTimerId_t myTimer01Handle;
-const osTimerAttr_t myTimer01_attributes = {
-  .name = "myTimer01"
+/* Definitions for timer01 */
+osTimerId_t timer01Handle;
+const osTimerAttr_t timer01_attributes = {
+  .name = "timer01"
 };
-/* Definitions for myTimer02 */
-osTimerId_t myTimer02Handle;
-const osTimerAttr_t myTimer02_attributes = {
-  .name = "myTimer02"
+/* Definitions for timer02 */
+osTimerId_t timer02Handle;
+const osTimerAttr_t timer02_attributes = {
+  .name = "timer02"
 };
-/* Definitions for myMutex01 */
-osMutexId_t myMutex01Handle;
-const osMutexAttr_t myMutex01_attributes = {
-  .name = "myMutex01"
+/* Definitions for mutex01 */
+osMutexId_t mutex01Handle;
+const osMutexAttr_t mutex01_attributes = {
+  .name = "mutex01"
 };
-/* Definitions for myMutex02 */
-osMutexId_t myMutex02Handle;
-const osMutexAttr_t myMutex02_attributes = {
-  .name = "myMutex02"
+/* Definitions for mutex02 */
+osMutexId_t mutex02Handle;
+const osMutexAttr_t mutex02_attributes = {
+  .name = "mutex02"
 };
-/* Definitions for myBinarySem01 */
-osSemaphoreId_t myBinarySem01Handle;
-const osSemaphoreAttr_t myBinarySem01_attributes = {
-  .name = "myBinarySem01"
+/* Definitions for semaphore01 */
+osSemaphoreId_t semaphore01Handle;
+const osSemaphoreAttr_t semaphore01_attributes = {
+  .name = "semaphore01"
 };
-/* Definitions for myBinarySem02 */
-osSemaphoreId_t myBinarySem02Handle;
-const osSemaphoreAttr_t myBinarySem02_attributes = {
-  .name = "myBinarySem02"
+/* Definitions for semaphore02 */
+osSemaphoreId_t semaphore02Handle;
+const osSemaphoreAttr_t semaphore02_attributes = {
+  .name = "semaphore02"
 };
-/* Definitions for myCountingSem01 */
-osSemaphoreId_t myCountingSem01Handle;
-const osSemaphoreAttr_t myCountingSem01_attributes = {
-  .name = "myCountingSem01"
+/* Definitions for cntSemaphore01 */
+osSemaphoreId_t cntSemaphore01Handle;
+const osSemaphoreAttr_t cntSemaphore01_attributes = {
+  .name = "cntSemaphore01"
 };
-/* Definitions for myEvent01 */
-osEventFlagsId_t myEvent01Handle;
-const osEventFlagsAttr_t myEvent01_attributes = {
-  .name = "myEvent01"
+/* Definitions for event01 */
+osEventFlagsId_t event01Handle;
+const osEventFlagsAttr_t event01_attributes = {
+  .name = "event01"
 };
 /* USER CODE BEGIN PV */
 
@@ -120,11 +126,14 @@ const osEventFlagsAttr_t myEvent01_attributes = {
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
+static void MX_I2C1_Init(void);
+static void MX_RTC_Init(void);
+static void MX_USART1_UART_Init(void);
 void StartDefaultTask(void *argument);
 void taskHeartbeatStart(void *argument);
 void StartTask03(void *argument);
-void Timer01Callback(void *argument);
-void Timer02Callback(void *argument);
+void timer01Callback(void *argument);
+void timer02Callback(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -164,6 +173,9 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_I2C1_Init();
+  MX_RTC_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
@@ -171,47 +183,47 @@ int main(void)
   /* Init scheduler */
   osKernelInitialize();
   /* Create the mutex(es) */
-  /* creation of myMutex01 */
-  myMutex01Handle = osMutexNew(&myMutex01_attributes);
+  /* creation of mutex01 */
+  mutex01Handle = osMutexNew(&mutex01_attributes);
 
-  /* creation of myMutex02 */
-  myMutex02Handle = osMutexNew(&myMutex02_attributes);
+  /* creation of mutex02 */
+  mutex02Handle = osMutexNew(&mutex02_attributes);
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
   /* USER CODE END RTOS_MUTEX */
 
   /* Create the semaphores(s) */
-  /* creation of myBinarySem01 */
-  myBinarySem01Handle = osSemaphoreNew(1, 1, &myBinarySem01_attributes);
+  /* creation of semaphore01 */
+  semaphore01Handle = osSemaphoreNew(1, 1, &semaphore01_attributes);
 
-  /* creation of myBinarySem02 */
-  myBinarySem02Handle = osSemaphoreNew(1, 1, &myBinarySem02_attributes);
+  /* creation of semaphore02 */
+  semaphore02Handle = osSemaphoreNew(1, 1, &semaphore02_attributes);
 
-  /* creation of myCountingSem01 */
-  myCountingSem01Handle = osSemaphoreNew(2, 0, &myCountingSem01_attributes);
+  /* creation of cntSemaphore01 */
+  cntSemaphore01Handle = osSemaphoreNew(5, 0, &cntSemaphore01_attributes);
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   /* add semaphores, ... */
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* Create the timer(s) */
-  /* creation of myTimer01 */
-  myTimer01Handle = osTimerNew(Timer01Callback, osTimerPeriodic, NULL, &myTimer01_attributes);
+  /* creation of timer01 */
+  timer01Handle = osTimerNew(timer01Callback, osTimerPeriodic, NULL, &timer01_attributes);
 
-  /* creation of myTimer02 */
-  myTimer02Handle = osTimerNew(Timer02Callback, osTimerPeriodic, NULL, &myTimer02_attributes);
+  /* creation of timer02 */
+  timer02Handle = osTimerNew(timer02Callback, osTimerPeriodic, NULL, &timer02_attributes);
 
   /* USER CODE BEGIN RTOS_TIMERS */
   /* start timers, add new ones, ... */
   /* USER CODE END RTOS_TIMERS */
 
   /* Create the queue(s) */
-  /* creation of myQueue01 */
-  myQueue01Handle = osMessageQueueNew (16, sizeof(uint16_t), &myQueue01_attributes);
+  /* creation of queue01 */
+  queue01Handle = osMessageQueueNew (16, sizeof(uint32_t), &queue01_attributes);
 
-  /* creation of myQueue02 */
-  myQueue02Handle = osMessageQueueNew (16, sizeof(uint16_t), &myQueue02_attributes);
+  /* creation of queue02 */
+  queue02Handle = osMessageQueueNew (16, sizeof(uint32_t), &queue02_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
@@ -231,8 +243,8 @@ int main(void)
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
 
-  /* creation of myEvent01 */
-  myEvent01Handle = osEventFlagsNew(&myEvent01_attributes);
+  /* creation of event01 */
+  event01Handle = osEventFlagsNew(&event01_attributes);
 
   /* USER CODE BEGIN RTOS_EVENTS */
   /* add events, ... */
@@ -271,8 +283,9 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE|RCC_OSCILLATORTYPE_LSE;
   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  RCC_OscInitStruct.LSEState = RCC_LSE_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
   RCC_OscInitStruct.PLL.PLLM = 4;
@@ -304,18 +317,174 @@ void SystemClock_Config(void)
 }
 
 /**
+  * @brief I2C1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_I2C1_Init(void)
+{
+
+  /* USER CODE BEGIN I2C1_Init 0 */
+
+  /* USER CODE END I2C1_Init 0 */
+
+  /* USER CODE BEGIN I2C1_Init 1 */
+
+  /* USER CODE END I2C1_Init 1 */
+  hi2c1.Instance = I2C1;
+  hi2c1.Init.ClockSpeed = 100000;
+  hi2c1.Init.DutyCycle = I2C_DUTYCYCLE_2;
+  hi2c1.Init.OwnAddress1 = 0;
+  hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+  hi2c1.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+  hi2c1.Init.OwnAddress2 = 0;
+  hi2c1.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+  hi2c1.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
+  if (HAL_I2C_Init(&hi2c1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN I2C1_Init 2 */
+
+  /* USER CODE END I2C1_Init 2 */
+
+}
+
+/**
+  * @brief RTC Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_RTC_Init(void)
+{
+
+  /* USER CODE BEGIN RTC_Init 0 */
+
+  /* USER CODE END RTC_Init 0 */
+
+  RTC_TimeTypeDef sTime = {0};
+  RTC_DateTypeDef sDate = {0};
+
+  /* USER CODE BEGIN RTC_Init 1 */
+
+  /* USER CODE END RTC_Init 1 */
+
+  /** Initialize RTC Only
+  */
+  hrtc.Instance = RTC;
+  hrtc.Init.HourFormat = RTC_HOURFORMAT_24;
+  hrtc.Init.AsynchPrediv = 127;
+  hrtc.Init.SynchPrediv = 255;
+  hrtc.Init.OutPut = RTC_OUTPUT_DISABLE;
+  hrtc.Init.OutPutPolarity = RTC_OUTPUT_POLARITY_HIGH;
+  hrtc.Init.OutPutType = RTC_OUTPUT_TYPE_OPENDRAIN;
+  if (HAL_RTC_Init(&hrtc) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  /* USER CODE BEGIN Check_RTC_BKUP */
+
+  /* USER CODE END Check_RTC_BKUP */
+
+  /** Initialize RTC and set the Time and Date
+  */
+  sTime.Hours = 0x0;
+  sTime.Minutes = 0x0;
+  sTime.Seconds = 0x0;
+  sTime.DayLightSaving = RTC_DAYLIGHTSAVING_NONE;
+  sTime.StoreOperation = RTC_STOREOPERATION_RESET;
+  if (HAL_RTC_SetTime(&hrtc, &sTime, RTC_FORMAT_BCD) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sDate.WeekDay = RTC_WEEKDAY_MONDAY;
+  sDate.Month = RTC_MONTH_JANUARY;
+  sDate.Date = 0x1;
+  sDate.Year = 0x0;
+
+  if (HAL_RTC_SetDate(&hrtc, &sDate, RTC_FORMAT_BCD) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  /** Enable Calibrartion
+  */
+  if (HAL_RTCEx_SetCalibrationOutPut(&hrtc, RTC_CALIBOUTPUT_1HZ) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN RTC_Init 2 */
+
+  /* USER CODE END RTC_Init 2 */
+
+}
+
+/**
+  * @brief USART1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USART1_UART_Init(void)
+{
+
+  /* USER CODE BEGIN USART1_Init 0 */
+
+  /* USER CODE END USART1_Init 0 */
+
+  /* USER CODE BEGIN USART1_Init 1 */
+
+  /* USER CODE END USART1_Init 1 */
+  huart1.Instance = USART1;
+  huart1.Init.BaudRate = 115200;
+  huart1.Init.WordLength = UART_WORDLENGTH_8B;
+  huart1.Init.StopBits = UART_STOPBITS_1;
+  huart1.Init.Parity = UART_PARITY_NONE;
+  huart1.Init.Mode = UART_MODE_TX_RX;
+  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
+  if (HAL_UART_Init(&huart1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART1_Init 2 */
+
+  /* USER CODE END USART1_Init 2 */
+
+}
+
+/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
   */
 static void MX_GPIO_Init(void)
 {
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
   /* USER CODE BEGIN MX_GPIO_Init_1 */
   /* USER CODE END MX_GPIO_Init_1 */
 
   /* GPIO Ports Clock Enable */
+  __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOH_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(BOARD_LED0_GPIO_Port, BOARD_LED0_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin : BOARD_KEY_K1_Pin */
+  GPIO_InitStruct.Pin = BOARD_KEY_K1_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
+  HAL_GPIO_Init(BOARD_KEY_K1_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : BOARD_LED0_Pin */
+  GPIO_InitStruct.Pin = BOARD_LED0_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(BOARD_LED0_GPIO_Port, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
   /* USER CODE END MX_GPIO_Init_2 */
@@ -354,17 +523,16 @@ void StartDefaultTask(void *argument)
 /* USER CODE END Header_taskHeartbeatStart */
 void taskHeartbeatStart(void *argument)
 {
-  /* USER CODE BEGIN taskHeartbeatStart */
-  /* Infinite loop */
-  for(;;)
-  {
-	  // da li uopste ima board led i gde je?
-//	    HAL_GPIO_WritePin(BOARD_LED0_GPIO_Port, BOARD_LED0_Pin, GPIO_PIN_RESET);
-//	    osDelay(10);
-//	    HAL_GPIO_WritePin(BOARD_LED0_GPIO_Port, BOARD_LED0_Pin, GPIO_PIN_SET);
-//	    osDelay(1990);
-  }
-  /* USER CODE END taskHeartbeatStart */
+	/* USER CODE BEGIN taskHeartbeatStart */
+	/* Infinite loop */
+	for(;;)
+	{
+		HAL_GPIO_WritePin(BOARD_LED0_GPIO_Port, BOARD_LED0_Pin, GPIO_PIN_RESET);
+		osDelay(10);
+		HAL_GPIO_WritePin(BOARD_LED0_GPIO_Port, BOARD_LED0_Pin, GPIO_PIN_SET);
+		osDelay(1990);
+	}
+	/* USER CODE END taskHeartbeatStart */
 }
 
 /* USER CODE BEGIN Header_StartTask03 */
@@ -385,20 +553,20 @@ void StartTask03(void *argument)
   /* USER CODE END StartTask03 */
 }
 
-/* Timer01Callback function */
-void Timer01Callback(void *argument)
+/* timer01Callback function */
+void timer01Callback(void *argument)
 {
-  /* USER CODE BEGIN Timer01Callback */
+  /* USER CODE BEGIN timer01Callback */
 
-  /* USER CODE END Timer01Callback */
+  /* USER CODE END timer01Callback */
 }
 
-/* Timer02Callback function */
-void Timer02Callback(void *argument)
+/* timer02Callback function */
+void timer02Callback(void *argument)
 {
-  /* USER CODE BEGIN Timer02Callback */
+  /* USER CODE BEGIN timer02Callback */
 
-  /* USER CODE END Timer02Callback */
+  /* USER CODE END timer02Callback */
 }
 
 /**
